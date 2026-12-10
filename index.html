@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sweet Homemade</title>
+<meta name="claude:search" content="Ordering website for Sweet Homemade, a home-based dessert shop in Jakarta. Browse ximilu, mango pomelo sago, puding sutra and coconut jelly with prices, add items to a cart, fill in delivery details and send the order by WhatsApp. Also has how to order, a birthday discount, hampers, FAQ, reviews and contact. Hand-drawn doodle look in olive, cream, peach and terracotta.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a real ordering site. Sticky header with cart, menu you can order from,
+   a slide-in cart that ends in a WhatsApp message, then how-to, FAQ and contact.
+   Single deliberate light look from the brand palette. */
+:root {
+  --olive: #a0b769;
+  --olive-d: #7d9448;
+  --beige: #fcf6e1;
+  --amber: #f6eaa5;
+  --peach: #faa88f;
+  --choc: #d67531;
+  --choc-d: #a9581f;
+  --ink: #5a3a1e;
+  --ink-soft: #7a5a3c;
+  --white: #fffdf6;
+  --display: "Gaegu", "Comic Sans MS", "Marker Felt", cursive;
+  --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--beige); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--olive); z-index: 60; }
+h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.band { padding-block: clamp(52px, 8vw, 96px); }
+.eyebrow { font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: .04em; color: var(--choc); }
+.h2 { font-size: clamp(2.5rem, 5.5vw, 4rem); }
+.lede { max-width: 56ch; color: var(--ink-soft); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--body); font-weight: 600; font-size: 1rem; padding: 13px 24px; border-radius: 999px; text-decoration: none; background: var(--choc); color: var(--beige); border: 0; cursor: pointer; box-shadow: 0 4px 0 var(--choc-d); transition: transform .15s ease, box-shadow .15s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--choc-d); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--choc-d); }
+.btn.light { background: var(--beige); color: var(--choc-d); box-shadow: 0 4px 0 rgba(90,58,30,.25); }
+.btn[aria-disabled="true"] { background: #cdbf9c; color: #6b5a38; box-shadow: none; cursor: not-allowed; transform: none; }
+
+/* ---------- announcement + header ---------- */
+.announce { background: var(--choc); color: var(--beige); text-align: center; font-size: .85rem; font-weight: 500; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+.announce b { font-weight: 700; }
+.site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--olive); color: var(--beige); box-shadow: 0 3px 0 rgba(90,58,30,.15); }
+.nav { display: flex; align-items: center; gap: 22px; padding-block: 10px; }
+.brandname { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1; text-decoration: none; display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brandname img { width: 44px; height: auto; transition: transform .3s; }
+.brandname:hover img { transform: rotate(-8deg) scale(1.08); }
+.nav ul { display: flex; gap: 22px; font-weight: 500; font-size: .92rem; }
+.nav ul a { text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; }
+.nav ul a:hover { border-color: var(--beige); }
+.cart-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; background: var(--beige); color: var(--choc-d); border: 0; border-radius: 999px; font: 600 .92rem var(--body); padding: 9px 18px; cursor: pointer; box-shadow: 0 3px 0 rgba(90,58,30,.25); }
+.cart-btn .count { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--choc); color: var(--beige); display: grid; place-items: center; font-size: .8rem; }
+.cart-btn.bump { animation: bump .45s ease; }
+@keyframes bump { 30% { transform: scale(1.14) rotate(-3deg); } 60% { transform: scale(.96); } }
+
+/* ---------- hero ---------- */
+.hero { background: var(--olive); color: var(--beige); overflow: hidden; position: relative; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: clamp(28px, 5vw, 64px); padding-block: clamp(36px, 6vw, 72px) clamp(64px, 9vw, 104px); }
+.hero-grid > * { min-width: 0; }
+.tag { display: inline-block; background: var(--amber); color: var(--ink); font-weight: 600; font-size: .82rem; padding: 6px 14px; border-radius: 999px; margin-bottom: 16px; }
+.hero h1 { font-size: clamp(3.1rem, 7.6vw, 5.6rem); line-height: .96; }
+.hero h1 span { display: block; }
+.hero h1 em { font-style: normal; color: var(--amber); }
+.hero .sub { margin-top: 20px; max-width: 46ch; font-size: 1.05rem; }
+.hero .cta { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+.hero .cta .ghost { background: transparent; color: var(--beige); box-shadow: inset 0 0 0 2px var(--beige); }
+.hero .meta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .88rem; font-weight: 500; }
+.hero .meta li::before { content: "✦"; color: var(--amber); margin-right: 8px; }
+.collage { position: relative; aspect-ratio: 1 / 1; width: min(100%, 480px); justify-self: center; }
+.collage img.ph { position: absolute; border-radius: 50%; object-fit: cover; aspect-ratio: 1 / 1; border: 6px solid var(--beige); box-shadow: 0 10px 0 rgba(90,58,30,.2); }
+.collage .c1 { width: 62%; left: 0; top: 6%; animation: floaty 6s ease-in-out infinite; }
+.collage .c2 { width: 50%; right: 0; top: 0; animation: floaty 7s -2s ease-in-out infinite; }
+.collage .c3 { width: 54%; right: 6%; bottom: 0; animation: floaty 6.5s -4s ease-in-out infinite; }
+.collage .mk { position: absolute; width: 26%; left: 6%; bottom: 8%; height: auto; animation: bob 5s ease-in-out infinite; }
+.spark { position: absolute; width: 34px; height: 34px; color: var(--amber); animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+@keyframes bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-8px); } }
+@keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(.55) rotate(25deg); } }
+.hero h1 span, .hero .tag { animation: pop .8s cubic-bezier(.3,1.5,.5,1) both; }
+.hero h1 span + span { animation-delay: .12s; }
+.hero .sub, .hero .cta, .hero .meta { animation: rise .7s .3s ease both; }
+@keyframes pop { from { transform: translateY(28px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.wave { position: absolute; left: 0; right: 0; bottom: -1px; height: 24px; background: var(--beige); -webkit-mask: radial-gradient(circle at 20px 0, #0000 19px, #000 20px) 0 0 / 40px 100%; mask: radial-gradient(circle at 20px 0, #0000 19px, #000 20px) 0 0 / 40px 100%; }
+
+/* ---------- flavor ribbon ---------- */
+.ribbon { position: relative; z-index: 2; background: var(--choc); color: var(--beige); overflow: hidden; border-block: 3px solid var(--ink); margin-top: -24px; padding-block: 12px; }
+.ribbon .track { display: flex; width: max-content; animation: slide 36s linear infinite; }
+.ribbon:hover .track { animation-play-state: paused; }
+.ribbon span { flex: none; display: inline-flex; align-items: center; gap: 34px; padding-right: 34px; font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.2; white-space: nowrap; }
+.ribbon span::after { content: "\2726"; color: var(--amber); font-size: 1.1rem; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* ---------- menu ---------- */
+.menu-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+.menu-grid { margin-top: 34px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.prod { display: flex; flex-direction: column; background: var(--white); border-radius: 26px; padding: 12px 12px 18px; box-shadow: 0 0 0 3px var(--amber), 0 8px 0 rgba(90,58,30,.1); min-width: 0; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.prod:hover { transform: translateY(-6px) rotate(-.8deg); }
+.prod .ph { position: relative; }
+.prod .ph img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 18px; }
+.badge { position: absolute; left: 8px; top: 8px; background: var(--choc); color: var(--beige); font-size: .72rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.prod h3 { font-size: 1.7rem; margin: 12px 6px 0; }
+.prod p { font-size: .86rem; color: var(--ink-soft); margin: 4px 6px 0; flex: 1; }
+.prod .buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 6px 0; }
+.prod .pr { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--choc); line-height: 1; }
+.prod .pr small { font-family: var(--body); font-size: .7rem; font-weight: 500; color: var(--ink-soft); }
+.add { font: 600 .88rem var(--body); background: var(--olive-d); color: var(--beige); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 0 #5f7336; transition: transform .15s; }
+.add:hover { transform: translateY(-2px); }
+.add:active { transform: translateY(2px); box-shadow: none; }
+.stepper { display: inline-flex; align-items: center; background: var(--amber); border-radius: 999px; }
+.stepper button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--ink); font: 700 1.2rem var(--body); cursor: pointer; border-radius: 50%; }
+.stepper button:hover { background: rgba(214,117,49,.2); }
+.stepper output { min-width: 26px; text-align: center; font-weight: 600; }
+.hamper { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; background: var(--peach); border-radius: 26px; padding: 22px 28px; }
+.hamper img { width: 84px; height: auto; }
+.hamper h3 { font-size: 2rem; color: var(--ink); }
+.hamper p { font-size: .92rem; color: #6a3f22; }
+
+/* ---------- promo ---------- */
+.promo { background: var(--choc); color: var(--beige); }
+.promo-grid { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+.promo-grid > * { min-width: 0; }
+.ticket { background: var(--beige); color: var(--ink); padding: 34px 40px 46px; text-align: center; transform: rotate(-2deg); animation: sway 6s ease-in-out infinite; transform-origin: 50% 0; --s: 14px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--s) * 2) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--s) * 2) 100%; }
+.ticket .t1 { font-family: var(--display); font-weight: 700; letter-spacing: .12em; font-size: 1.7rem; color: var(--choc); }
+.ticket .big { font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 14vw, 7.5rem); line-height: .9; color: var(--choc); }
+@keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(1deg); } }
+.promo h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.promo p { margin-top: 14px; max-width: 48ch; }
+.promo .steps-mini { margin-top: 16px; display: grid; gap: 6px; font-size: .92rem; }
+.promo .steps-mini li::before { content: "✦"; color: var(--amber); margin-right: 10px; }
+.promo .btn { margin-top: 22px; }
+
+/* ---------- how to order ---------- */
+.how { background: var(--amber); }
+.how .head { text-align: center; }
+.how-steps { margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: s; }
+.how-steps li { position: relative; background: var(--beige); border-radius: 24px; padding: 30px 24px 24px; box-shadow: 0 6px 0 rgba(90,58,30,.12); }
+.how-steps li::before { counter-increment: s; content: counter(s); position: absolute; top: -20px; left: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--choc); color: var(--beige); display: grid; place-items: center; font-family: var(--display); font-size: 1.8rem; font-weight: 700; }
+.how-steps h3 { font-family: var(--body); font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+.how-steps p { margin-top: 6px; font-size: .92rem; color: var(--ink-soft); }
+.how .cta { margin-top: 36px; text-align: center; }
+
+/* ---------- why + tips ---------- */
+.why { background: var(--peach); position: relative; overflow: hidden; }
+.why h2 em { font-style: normal; color: var(--beige); display: block; }
+.why-list { margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.why-list li { padding-left: 22px; border-left: 4px solid var(--choc); min-width: 0; }
+.why-list h3 { font-family: var(--body); font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
+.why-list p { margin-top: 6px; font-size: .94rem; color: #6a3f22; }
+.ghost-logo { position: absolute; right: -70px; bottom: -60px; width: 380px; height: auto; opacity: .3; pointer-events: none; animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(-30px,-24px) rotate(-6deg); } }
+.tips { margin-top: 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tips li { background: var(--olive); color: var(--beige); border-radius: 22px; padding: 18px 22px; display: flex; gap: 14px; align-items: flex-start; }
+.tips b { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--choc); display: grid; place-items: center; font-family: var(--display); font-size: 1.5rem; }
+.tips h3 { font-family: var(--body); font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.tips p { font-size: .85rem; }
+
+/* ---------- reviews ---------- */
+.reviews { background: var(--olive); color: var(--beige); }
+.rev-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(24px, 6vw, 72px); align-items: center; }
+.rev-grid > * { min-width: 0; }
+.reviews h2 { font-size: clamp(2.6rem, 6vw, 4.4rem); }
+.cards { display: grid; gap: 22px; }
+.card { background: var(--beige); color: var(--ink); border-radius: 22px; padding: 22px 24px 18px; box-shadow: 0 6px 0 rgba(90,58,30,.2); }
+.card:nth-child(1) { rotate: -1.5deg; }
+.card:nth-child(2) { rotate: 1.2deg; background: var(--choc); color: var(--beige); margin-left: clamp(0px, 4vw, 40px); }
+.stars { color: #f2b705; letter-spacing: 3px; }
+.card blockquote { margin: 6px 0 8px; font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.2; }
+.card cite { font-style: normal; font-size: .85rem; }
+
+/* ---------- story + faq ---------- */
+.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 80px); align-items: center; }
+.story-grid > * { min-width: 0; }
+.story h2 span { color: var(--olive-d); }
+.story .lede { margin-top: 16px; }
+.facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.chip { background: var(--amber); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .88rem; transition: transform .2s; }
+.chip:hover { transform: translateY(-4px) rotate(-3deg); background: var(--peach); }
+.stamp { background: var(--choc); color: var(--beige); border-radius: 30px; padding: 34px; text-align: center; position: relative; }
+.stamp::after { content: ""; position: absolute; inset: 10px; border: 3px dashed rgba(252,246,225,.55); border-radius: 22px; pointer-events: none; }
+.stamp .yl { font-family: var(--display); font-size: 1.6rem; letter-spacing: .08em; }
+.stamp .yr { font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 13vw, 7.5rem); line-height: .9; }
+.stamp img { width: 140px; margin: 18px auto 0; animation: bob 5s ease-in-out infinite; }
+.faq { background: var(--white); }
+.faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(24px, 6vw, 72px); align-items: start; }
+.faq-grid > * { min-width: 0; }
+.qa { display: grid; gap: 12px; }
+.qa details { background: var(--beige); border-radius: 18px; padding: 0 22px; box-shadow: 0 0 0 2px var(--amber); }
+.qa summary { cursor: pointer; list-style: none; font-weight: 600; padding: 16px 0; display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: "+"; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--choc); color: var(--beige); display: grid; place-items: center; font-size: 1.1rem; transition: transform .25s; }
+.qa details[open] summary::after { transform: rotate(135deg); }
+.qa details p { padding-bottom: 16px; font-size: .94rem; color: var(--ink-soft); }
+
+/* ---------- contact + footer ---------- */
+.contact { background: var(--peach); }
+.contact-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 6vw, 72px); align-items: center; }
+.contact-grid > * { min-width: 0; }
+.contact h2 { font-size: clamp(3rem, 7vw, 5.2rem); }
+.contact h2 span { display: block; color: var(--beige); font-size: .6em; }
+.contact p { margin-top: 16px; max-width: 42ch; font-weight: 500; color: #6a3f22; }
+.phone { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.phone code { font: 600 1rem var(--body); background: var(--olive-d); color: var(--beige); padding: 9px 18px; border-radius: 999px; user-select: all; }
+.copy { font: 600 .85rem var(--body); background: transparent; border: 2px solid var(--ink); color: var(--ink); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.contact .links { margin-top: 22px; display: flex; gap: 14px; flex-wrap: wrap; }
+.links .btn.ig { background: var(--beige); color: var(--ink); box-shadow: 0 4px 0 rgba(90,58,30,.25); }
+.pair { position: relative; aspect-ratio: 1 / 1; width: min(100%, 360px); justify-self: center; }
+.pair img { position: absolute; border-radius: 50%; object-fit: cover; aspect-ratio: 1 / 1; border: 6px solid var(--beige); box-shadow: 0 10px 0 rgba(90,58,30,.18); }
+.pair img:first-child { width: 76%; left: 0; top: 0; animation: floaty 5s ease-in-out infinite; }
+.pair img:last-child { width: 58%; right: 0; bottom: 0; animation: floaty 6s -2s ease-in-out infinite; }
+footer { background: var(--olive); color: var(--beige); text-align: center; padding-block: 44px calc(36px + env(safe-area-inset-bottom, 0px)); }
+footer img { width: 120px; margin: 0 auto 6px; }
+footer .thanks { font-family: var(--display); font-weight: 700; font-size: 2.3rem; }
+footer .navf { margin-top: 10px; display: flex; gap: 8px 22px; flex-wrap: wrap; justify-content: center; font-size: .9rem; font-weight: 500; }
+footer small { display: block; margin-top: 20px; font-size: .8rem; }
+
+/* ---------- cart drawer ---------- */
+.veil { position: fixed; inset: 0; background: rgba(90,58,30,.5); z-index: 80; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--beige); z-index: 90; display: flex; flex-direction: column; transform: translateX(105%); visibility: hidden; transition: transform .38s cubic-bezier(.2,.8,.2,1), visibility .38s; box-shadow: -10px 0 0 rgba(90,58,30,.15); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body.cart-open .veil { opacity: 1; visibility: visible; }
+body.cart-open .drawer { transform: none; visibility: visible; }
+.d-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); background: var(--olive); color: var(--beige); }
+.d-head h2 { font-size: 2rem; }
+.x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--beige); color: var(--choc-d); font: 700 1.3rem var(--body); cursor: pointer; }
+.d-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+.empty { text-align: center; padding: 28px 10px; color: var(--ink-soft); }
+.empty img { width: 96px; margin: 0 auto 10px; }
+.lines { display: grid; gap: 12px; }
+.line { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; background: var(--white); border-radius: 16px; padding: 8px; }
+.line img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+.line h3 { font-family: var(--body); font-size: .95rem; font-weight: 600; line-height: 1.25; }
+.line .sub { font-size: .8rem; color: var(--ink-soft); }
+.line .stepper button { width: 30px; height: 30px; }
+.sum { background: var(--white); border-radius: 16px; padding: 14px 16px; display: grid; gap: 6px; font-size: .92rem; }
+.sum div { display: flex; justify-content: space-between; gap: 12px; }
+.sum .tot { font-weight: 700; font-size: 1.08rem; border-top: 2px dashed var(--amber); padding-top: 8px; margin-top: 4px; }
+.sum .disc { color: #5f7336; font-weight: 600; }
+.fld { display: grid; gap: 4px; }
+.fld label { font-size: .82rem; font-weight: 600; }
+.fld input, .fld textarea { font: 400 .95rem var(--body); color: var(--ink); background: var(--white); border: 2px solid var(--amber); border-radius: 12px; padding: 10px 12px; width: 100%; }
+.fld input:focus, .fld textarea:focus { outline: none; border-color: var(--choc); }
+.fld.bad input, .fld.bad textarea { border-color: #c4452f; }
+.fld .err { font-size: .78rem; color: #b03a26; }
+.promo-opt { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; background: var(--amber); border-radius: 14px; padding: 12px 14px; cursor: pointer; margin-top: 14px; }
+.promo-opt input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--choc); flex: none; }
+.d-foot { padding: 14px 20px 18px; background: var(--white); border-top: 3px solid var(--amber); display: grid; gap: 8px; }
+.d-foot .btn { width: 100%; }
+.d-foot small { font-size: .78rem; color: var(--ink-soft); text-align: center; }
+.hint { font-size: .8rem; color: #b03a26; text-align: center; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: none; padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+.dock button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--choc); color: var(--beige); border: 0; border-radius: 999px; padding: 14px 22px; font: 600 1rem var(--body); box-shadow: 0 5px 0 var(--choc-d), 0 10px 24px rgba(90,58,30,.3); cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: 90px; z-index: 100; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--beige); padding: 10px 20px; border-radius: 999px; font-size: .9rem; font-weight: 500; transition: transform .3s, opacity .3s; max-width: calc(100vw - 32px); text-align: center; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ---------- reveal ---------- */
+.rv { transform: translateY(30px) scale(.97); transition: transform .75s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+.rv.in { transform: none; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } .nav ul { display: none; } }
+@media (max-width: 800px) {
+  .hero-grid, .promo-grid, .rev-grid, .story-grid, .faq-grid, .contact-grid { grid-template-columns: 1fr; }
+  .how-steps, .why-list, .tips { grid-template-columns: 1fr; }
+  .how-steps { gap: 34px; }
+  .collage { order: -1; width: min(86%, 340px); }
+  .pair { order: -1; width: min(80%, 280px); }
+  .ticket { justify-self: center; }
+  .hamper { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  body.has-items .dock { display: block; }
+  body.has-items footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  body.cart-open .dock { display: none; }
+}
+@media (max-width: 480px) { .menu-grid { grid-template-columns: 1fr; max-width: 340px; margin-inline: auto; } .cart-btn .lbl { display: none; } .brandname { font-size: 1.45rem; } .brandname img { width: 36px; } .card:nth-child(2) { margin-left: 0; } .toast { bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .rv { transform: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="spark" viewBox="0 0 40 40"><path d="M20 2 C22 14 26 18 38 20 C26 22 22 26 20 38 C18 26 14 22 2 20 C14 18 18 14 20 2 Z" fill="currentColor"/></symbol>
+    <symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5c.3 3 2.5 5.4 5.7 6.3l1.2-1.4-2-1-.9.8c-1-.4-1.8-1.2-2.2-2.2l.8-.9-1-2L9 8.5z" fill="currentColor"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="announce"><b>Open Pre-Order</b> · Limited slot available. Diskon 15% Mango Pomelo Sago Birthday Package. <a href="#promo">Lihat promo</a></div>
+
+<header class="site-head">
+  <div class="wrap nav">
+    <a class="brandname" href="#top"><img src="img/mark-cream.png" alt="" width="44" height="32">Sweet Homemade</a>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#promo">Promo</a></li>
+      <li><a href="#cara-pesan">Cara pesan</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+    <button class="cart-btn" id="openCart" type="button" aria-haspopup="dialog"><svg width="20" height="20" aria-hidden="true"><use href="#bag"/></svg><span class="lbl">Pesanan</span><span class="count" id="count" aria-live="polite">0</span></button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag">Dessert rumahan · Jakarta</span>
+      <h1><span>Dessert segar,</span><span><em>buatan rumah.</em></span></h1>
+      <p class="sub">Ximilu, mango pomelo sago, puding, dan coconut jelly yang dibuat di dapur rumah dengan bahan premium, lalu dikirim ke tempatmu lewat Grab.</p>
+      <div class="cta">
+        <a class="btn light" href="#menu">Pesan sekarang</a>
+        <a class="btn ghost" href="#cara-pesan">Cara pesan</a>
+      </div>
+      <ul class="meta">
+        <li>100% homemade</li><li>Tanpa pengawet</li><li>Bahan premium</li><li>Kirim via Grab</li>
+      </ul>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <svg class="spark" style="top:-6px;left:48%"><use href="#spark"/></svg>
+      <img class="ph c1" src="img/ximilu.webp" alt="" width="640" height="640">
+      <img class="ph c2" src="img/mango-pomelo-sago.webp" alt="" width="640" height="640">
+      <img class="ph c3" src="img/puding-sutra.webp" alt="" width="640" height="640">
+      <img class="mk" src="img/mark-cream.png" alt="" width="560" height="408">
+    </div>
+  </div>
+  <div class="wave" aria-hidden="true"></div>
+</section>
+
+<div class="ribbon" aria-hidden="true"><div class="track"><span>Ximilu Dessert</span><span>Mango Pomelo Sago</span><span>Puding Sutra</span><span>Coconut Jelly</span><span>Hampers</span><span>100% Homemade</span><span>Tanpa Pengawet</span><span>Kirim via Grab</span><span>Ximilu Dessert</span><span>Mango Pomelo Sago</span><span>Puding Sutra</span><span>Coconut Jelly</span><span>Hampers</span><span>100% Homemade</span><span>Tanpa Pengawet</span><span>Kirim via Grab</span></div></div>
+
+<main>
+  <section class="band menu" id="menu" aria-labelledby="menu-h">
+    <div class="wrap">
+      <div class="menu-head">
+        <div>
+          <p class="eyebrow">Pilih dessert favoritmu</p>
+          <h2 class="h2" id="menu-h">Menu</h2>
+        </div>
+        <p class="lede" style="max-width:40ch">Harga per cup. Tambahkan ke pesanan, lalu kirim lewat WhatsApp.</p>
+      </div>
+      <div class="menu-grid">
+        <article class="prod rv" data-id="ximilu" data-name="Ximilu Dessert" data-price="33000" data-img="img/ximilu.webp">
+          <div class="ph"><img src="img/ximilu.webp" alt="Ximilu Dessert" width="640" height="640" loading="lazy"><span class="badge">Menu andalan</span></div>
+          <h3>Ximilu Dessert</h3>
+          <p>西米露 · Sagu, jelly hijau dan buah segar dalam kuah susu kelapa yang dingin.</p>
+          <div class="buy"><span class="pr">Rp 33.000<br><small>per cup</small></span><span class="ctl"></span></div>
+        </article>
+        <article class="prod rv" data-id="mango" data-name="Mango Pomelo Sago" data-price="30000" data-img="img/mango-pomelo-sago.webp">
+          <div class="ph"><img src="img/mango-pomelo-sago.webp" alt="Mango Pomelo Sago" width="640" height="640" loading="lazy"><span class="badge">Promo ulang tahun</span></div>
+          <h3>Mango Pomelo Sago</h3>
+          <p>Mangga manis, jeruk bali, dan sagu lembut. Segar dan creamy.</p>
+          <div class="buy"><span class="pr">Rp 30.000<br><small>per cup</small></span><span class="ctl"></span></div>
+        </article>
+        <article class="prod rv" data-id="puding" data-name="Puding Sutra" data-price="35000" data-img="img/puding-sutra.webp">
+          <div class="ph"><img src="img/puding-sutra.webp" alt="Puding Sutra" width="640" height="640" loading="lazy"></div>
+          <h3>Puding Sutra</h3>
+          <p>Puding susu yang halus dengan leci, jeruk mandarin dan stroberi.</p>
+          <div class="buy"><span class="pr">Rp 35.000<br><small>per cup</small></span><span class="ctl"></span></div>
+        </article>
+        <article class="prod rv" data-id="jelly" data-name="Coconut Jelly" data-price="30000" data-img="img/coconut-jelly.webp">
+          <div class="ph"><img src="img/coconut-jelly.webp" alt="Coconut Jelly" width="640" height="640" loading="lazy"></div>
+          <h3>Coconut Jelly</h3>
+          <p>Jelly kelapa kenyal dengan daging kelapa dan irisan jeruk nipis.</p>
+          <div class="buy"><span class="pr">Rp 30.000<br><small>per cup</small></span><span class="ctl"></span></div>
+        </article>
+        <div class="hamper rv">
+          <img src="img/mark-cream.png" alt="" width="84" height="61">
+          <div>
+            <h3>Hampers musiman</h3>
+            <p>Untuk Lebaran, Imlek, dan Natal. Isi dan harga mengikuti musim, tanyakan langsung ke admin.</p>
+          </div>
+          <a class="btn" href="https://wa.me/628990382288?text=Halo%20Sweet%20Homemade%2C%20aku%20mau%20tanya%20soal%20hampers" target="_blank" rel="noopener">Tanya hampers</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band promo" id="promo" aria-labelledby="promo-h">
+    <div class="wrap promo-grid">
+      <div class="ticket" aria-hidden="true">
+        <p class="t1">Discount</p>
+        <p class="big" id="big">15%</p>
+      </div>
+      <div>
+        <p class="eyebrow" style="color:var(--amber)">Mango Pomelo Sago Birthday Package</p>
+        <h2 id="promo-h">Ulang tahun? Dapat diskon 15%.</h2>
+        <p>Klaim diskon 15% untuk Mango Pomelo Sago Birthday Package. Periode klaim H-7 sampai H+7 dari hari ulang tahunmu.</p>
+        <ul class="steps-mini">
+          <li>Tambahkan Mango Pomelo Sago ke pesanan</li>
+          <li>Centang "Klaim Birthday Package" di form pesanan</li>
+          <li>Admin mengonfirmasi diskon lewat WhatsApp</li>
+        </ul>
+        <button class="btn light" type="button" data-add="mango" data-open>Pesan Mango Pomelo Sago</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band how" id="cara-pesan" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="head"><p class="eyebrow">Gampang kok</p><h2 class="h2" id="how-h">Cara pesan</h2></div>
+      <ol class="how-steps">
+        <li class="rv"><h3>Pilih menu dan jumlahnya</h3><p>Tambahkan dessert ke pesanan, lalu atur jumlahnya di keranjang.</p></li>
+        <li class="rv"><h3>Isi data dan kirim lewat WhatsApp</h3><p>Isi nama, tanggal dan alamat. Pesananmu otomatis tersusun jadi pesan WhatsApp ke admin.</p></li>
+        <li class="rv"><h3>Konfirmasi, lalu dikirim via Grab</h3><p>Admin mengonfirmasi total, ongkir dan pembayaran. Dessert dikirim lewat Grab ke alamatmu.</p></li>
+      </ol>
+      <div class="cta"><a class="btn" href="#menu">Mulai pesan</a></div>
+    </div>
+  </section>
+
+  <section class="band why" id="kenapa" aria-labelledby="why-h">
+    <img class="ghost-logo" src="img/mark-cream.png" alt="" width="380" height="277">
+    <div class="wrap" style="position:relative">
+      <h2 class="h2" id="why-h">in this economy, why<em>Sweet Homemade?</em></h2>
+      <ul class="why-list">
+        <li class="rv"><h3>Freshly picked fruits</h3><p>Buah dipilih dan diolah secara segar, dengan bahan premium.</p></li>
+        <li class="rv"><h3>100% Homemade</h3><p>Sesuai dengan nama kami, produk kami diolah di dapur rumah dengan resep sendiri.</p></li>
+        <li class="rv"><h3>Yummy but Healthy</h3><p>Manisnya pas, namun tetap nikmat. Cocok untuk segala usia.</p></li>
+      </ul>
+      <ul class="tips" aria-label="Tips penyajian">
+        <li class="rv"><b aria-hidden="true">1</b><div><h3>Simpan di kulkas</h3><p>Jaga suhu tetap dingin agar tekstur jelly dan buah tetap segar.</p></div></li>
+        <li class="rv"><b aria-hidden="true">2</b><div><h3>Sajikan dingin</h3><p>Lebih nikmat disantap langsung dari kulkas.</p></div></li>
+        <li class="rv"><b aria-hidden="true">3</b><div><h3>Habiskan di hari yang sama</h3><p>Rasanya paling enak kalau disantap secepatnya.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band reviews" id="review" aria-labelledby="rev-h">
+    <div class="wrap rev-grid">
+      <h2 id="rev-h">What they say about us?</h2>
+      <div class="cards">
+        <figure class="card rv"><div class="stars" aria-label="5 dari 5 bintang">★★★★★</div><blockquote>“Ximilu nya enak banget dan seger, anak anak pada suka!”</blockquote><cite>Valerie, Jakarta</cite></figure>
+        <figure class="card rv"><div class="stars" aria-label="5 dari 5 bintang">★★★★★</div><blockquote>“Hampers nya rapi dan cantik, cocok dibagi ke temen2”</blockquote><cite>Abraham, Jakarta</cite></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band story" id="cerita" aria-labelledby="story-h">
+    <div class="wrap story-grid">
+      <div>
+        <p class="eyebrow">Building</p>
+        <h2 class="h2" id="story-h">Sweet <span>Homemade</span></h2>
+        <p class="lede">Sweet Homemade mulai pada 2020 dari rasa cinta pada dessert buatan rumah dan bahan segar. Dibuat dengan cinta, dibagi dengan bahagia.</p>
+        <div class="facts"><span class="chip">Homemade</span><span class="chip">Tanpa pengawet</span><span class="chip">Bahan premium</span><span class="chip">Kirim via Grab</span></div>
+      </div>
+      <div class="stamp rv"><p class="yl">sejak</p><p class="yr">2020</p><img src="img/mark-cream.png" alt="" width="140" height="102"></div>
+    </div>
+  </section>
+
+  <section class="band faq" id="faq" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <div><p class="eyebrow">Masih bingung?</p><h2 class="h2" id="faq-h">Pertanyaan yang sering ditanya</h2></div>
+      <div class="qa">
+        <details open><summary>Bagaimana cara memesan?</summary><p>Pilih menu, buka keranjang, isi nama, tanggal dan alamat, lalu tekan "Kirim pesanan lewat WhatsApp". Admin akan membalas untuk mengonfirmasi total, ongkir dan pembayaran.</p></details>
+        <details><summary>Dikirim pakai apa?</summary><p>Pesanan dikirim lewat Grab ke alamat yang kamu isi di form.</p></details>
+        <details><summary>Apa itu Open Pre-Order?</summary><p>Kuota produksi terbatas, jadi pesanan diterima lebih dulu sebelum tanggal kirim. Isi tanggal yang kamu mau di form pesanan, admin akan memastikan slotnya masih ada.</p></details>
+        <details><summary>Berapa lama dessert bisa disimpan?</summary><p>Simpan di kulkas, sajikan dingin, dan habiskan di hari yang sama agar tekstur jelly dan buah tetap segar.</p></details>
+        <details><summary>Bagaimana cara klaim diskon 15%?</summary><p>Diskon berlaku untuk Mango Pomelo Sago Birthday Package, dengan periode klaim H-7 sampai H+7 dari hari ulang tahun. Centang kotak klaim di form pesanan, lalu admin mengonfirmasinya di WhatsApp.</p></details>
+        <details><summary>Apakah tersedia hampers?</summary><p>Ya, hampers tersedia untuk momen seperti Lebaran, Imlek dan Natal. Isi dan harganya mengikuti musim, tanyakan langsung ke admin.</p></details>
+        <details><summary>Apakah ada pengawet?</summary><p>Tidak. Semua dessert dibuat homemade dengan bahan premium dan tanpa pengawet.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="kontak" aria-labelledby="ct-h">
+    <div class="wrap contact-grid">
+      <div>
+        <h2 id="ct-h">Open Pre-Order<span>Sweet Homemade</span></h2>
+        <p>Limited slot available, grab your desserts now! Pesan lewat keranjang di atas, atau chat admin langsung.</p>
+        <div class="phone"><code id="num">+628990382288</code><button class="copy" type="button" id="copyBtn">Salin nomor</button></div>
+        <div class="links">
+          <a class="btn" href="https://wa.me/628990382288?text=Halo%20Sweet%20Homemade%2C%20aku%20mau%20pre-order" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#wa"/></svg>Chat WhatsApp</a>
+          <a class="btn ig" href="https://www.instagram.com/sweet_homemadee" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#ig"/></svg>@sweet_homemadee</a>
+        </div>
+      </div>
+      <div class="pair" aria-hidden="true"><img src="img/mango-pomelo-sago.webp" alt="" width="640" height="640" loading="lazy"><img src="img/coconut-jelly.webp" alt="" width="640" height="640" loading="lazy"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/mark-cream.png" alt="" width="120" height="87">
+    <p class="thanks">Thank you!</p>
+    <nav class="navf" aria-label="Footer"><a href="#menu">Menu</a><a href="#promo">Promo</a><a href="#cara-pesan">Cara pesan</a><a href="#faq">FAQ</a><a href="#kontak">Kontak</a></nav>
+    <small>© 2026 Sweet Homemade · Dessert rumahan, Jakarta</small>
+  </div>
+</footer>
+
+<div class="dock"><button type="button" id="dockBtn"><span id="dockTxt">0 item</span><span id="dockTot">Lihat pesanan</span></button></div>
+<div class="veil" id="veil"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h" aria-hidden="true">
+  <div class="d-head"><h2 id="drawer-h">Pesanan kamu</h2><button class="x" id="closeCart" type="button" aria-label="Tutup keranjang">×</button></div>
+  <div class="d-body" id="dBody">
+    <div class="empty" id="empty"><img src="img/mark-choc.png" alt="" width="96" height="70"><p>Pesananmu masih kosong.<br>Pilih dessert dulu dari menu.</p><p style="margin-top:14px"><button class="btn" type="button" id="goMenu">Lihat menu</button></p></div>
+    <div id="filled" hidden>
+      <ul class="lines" id="lines"></ul>
+      <label class="promo-opt"><input type="checkbox" id="promoChk"><span><b>Klaim Birthday Package</b><br>Diskon 15% untuk Mango Pomelo Sago, periode H-7 sampai H+7 ulang tahun. Dikonfirmasi admin.</span></label>
+      <div class="sum" style="margin-top:14px" id="sum"></div>
+      <form id="form" novalidate style="display:grid;gap:12px;margin-top:14px" autocomplete="on">
+        <div class="fld" id="f-name"><label for="name">Nama penerima</label><input id="name" name="name" type="text" autocomplete="name" placeholder="Nama kamu"><span class="err" id="e-name"></span></div>
+        <div class="fld" id="f-date"><label for="date">Tanggal pesanan diterima</label><input id="date" name="date" type="date"><span class="err" id="e-date"></span></div>
+        <div class="fld" id="f-addr"><label for="addr">Alamat pengiriman (Grab)</label><textarea id="addr" name="addr" rows="3" autocomplete="street-address" placeholder="Jalan, nomor, kelurahan, patokan"></textarea><span class="err" id="e-addr"></span></div>
+        <div class="fld"><label for="note">Catatan (opsional)</label><input id="note" name="note" type="text" placeholder="Contoh: tanpa jeruk nipis"></div>
+      </form>
+    </div>
+  </div>
+  <div class="d-foot" id="dFoot" hidden>
+    <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#wa"/></svg>Kirim pesanan lewat WhatsApp</a>
+    <p class="hint" id="hint" hidden></p>
+    <small>Total akhir, ongkir dan pembayaran dikonfirmasi admin di WhatsApp.</small>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var PHONE = '628990382288';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var fmt = function (n) { return 'Rp ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+
+  var products = {};
+  $$('.prod').forEach(function (el) {
+    products[el.dataset.id] = { id: el.dataset.id, name: el.dataset.name, price: +el.dataset.price, img: el.dataset.img };
+  });
+  var cart = {}, promo = false, touched = false;
+  try {
+    var saved = JSON.parse(localStorage.getItem('sh-cart') || '{}');
+    Object.keys(saved).forEach(function (k) { if (products[k] && saved[k] > 0) cart[k] = Math.min(99, saved[k] | 0); });
+  } catch (e) {}
+  var persist = function () { try { localStorage.setItem('sh-cart', JSON.stringify(cart)); } catch (e) {} };
+
+  var drawer = $('#drawer'), lastFocus = null;
+  var toastEl = $('#toast'), toastT;
+  var toast = function (t) { toastEl.textContent = t; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800); };
+
+  function qty(id) { return cart[id] || 0; }
+  function setQty(id, n, silent) {
+    n = Math.max(0, Math.min(99, n));
+    if (n === 0) delete cart[id]; else cart[id] = n;
+    persist(); render();
+    if (!silent) { var b = $('#openCart'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  }
+  function totals() {
+    var items = 0, sub = 0;
+    Object.keys(cart).forEach(function (id) { items += cart[id]; sub += cart[id] * products[id].price; });
+    var disc = (promo && cart.mango) ? Math.round(cart.mango * products.mango.price * 0.15) : 0;
+    return { items: items, sub: sub, disc: disc, total: sub - disc };
+  }
+
+  function renderCards() {
+    $$('.prod').forEach(function (el) {
+      var id = el.dataset.id, q = qty(id), ctl = $('.ctl', el);
+      if (q === 0) {
+        ctl.innerHTML = '<button class="add" type="button" data-add="' + id + '">Tambah</button>';
+      } else {
+        ctl.innerHTML = '<span class="stepper" role="group" aria-label="Jumlah ' + products[id].name + '"><button type="button" data-dec="' + id + '" aria-label="Kurangi">−</button><output>' + q + '</output><button type="button" data-inc="' + id + '" aria-label="Tambah">+</button></span>';
+      }
+    });
+  }
+
+  function renderCart() {
+    var t = totals(), has = t.items > 0;
+    $('#empty').hidden = has; $('#filled').hidden = !has; $('#dFoot').hidden = !has;
+    var ul = $('#lines'); ul.innerHTML = '';
+    Object.keys(cart).forEach(function (id) {
+      var p = products[id], li = document.createElement('li');
+      li.className = 'line';
+      li.innerHTML = '<img src="' + p.img + '" alt="" width="58" height="58"><div><h3>' + p.name + '</h3><div class="sub">' + fmt(p.price) + ' × ' + cart[id] + ' = ' + fmt(p.price * cart[id]) + '</div></div>' +
+        '<span class="stepper"><button type="button" data-dec="' + id + '" aria-label="Kurangi ' + p.name + '">−</button><output>' + cart[id] + '</output><button type="button" data-inc="' + id + '" aria-label="Tambah ' + p.name + '">+</button></span>';
+      ul.appendChild(li);
+    });
+    var rows = '<div><span>Subtotal (' + t.items + ' cup)</span><span>' + fmt(t.sub) + '</span></div>';
+    if (promo && !cart.mango) rows += '<div class="disc"><span>Diskon 15% butuh Mango Pomelo Sago</span><span>–</span></div>';
+    if (t.disc) rows += '<div class="disc"><span>Diskon Birthday Package (perkiraan)</span><span>− ' + fmt(t.disc) + '</span></div>';
+    rows += '<div class="tot"><span>Total (belum ongkir)</span><span>' + fmt(t.total) + '</span></div>';
+    $('#sum').innerHTML = rows;
+    $('#promoChk').checked = promo;
+  }
+
+  function render() {
+    var t = totals();
+    $('#count').textContent = t.items;
+    document.body.classList.toggle('has-items', t.items > 0);
+    $('#dockTxt').textContent = t.items + ' item';
+    $('#dockTot').textContent = fmt(t.total) + ' · Lihat pesanan';
+    renderCards(); renderCart(); validate(touched);
+  }
+
+  var f = { name: $('#name'), date: $('#date'), addr: $('#addr'), note: $('#note') };
+  try { f.name.value = localStorage.getItem('sh-name') || ''; f.addr.value = localStorage.getItem('sh-addr') || ''; } catch (e) {}
+  (function () {
+    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    f.date.min = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  })();
+  function longDate(v) {
+    if (!v) return '';
+    var p = v.split('-'), m = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    return (+p[2]) + ' ' + m[+p[1] - 1] + ' ' + p[0];
+  }
+  function problems() {
+    var o = {};
+    if (!f.name.value.trim()) o.name = 'Isi nama penerima.';
+    if (!f.date.value) o.date = 'Pilih tanggal pesanan diterima.';
+    else if (f.date.min && f.date.value < f.date.min) o.date = 'Tanggal sudah lewat, pilih hari ini atau setelahnya.';
+    if (f.addr.value.trim().length < 8) o.addr = 'Isi alamat lengkap untuk pengiriman Grab.';
+    return o;
+  }
+  function message() {
+    var t = totals(), L = ['Halo Sweet Homemade, aku mau pesan:', ''];
+    Object.keys(cart).forEach(function (id) { var p = products[id]; L.push('• ' + cart[id] + 'x ' + p.name + ' (' + fmt(p.price * cart[id]) + ')'); });
+    L.push('');
+    L.push('Subtotal: ' + fmt(t.sub));
+    if (promo) L.push(t.disc ? 'Klaim Birthday Package 15%: − ' + fmt(t.disc) : 'Klaim Birthday Package 15% (mohon dicek)');
+    L.push('Total (belum ongkir): ' + fmt(t.total));
+    L.push('');
+    L.push('Nama: ' + f.name.value.trim());
+    L.push('Tanggal diterima: ' + longDate(f.date.value));
+    L.push('Alamat (Grab): ' + f.addr.value.trim());
+    if (f.note.value.trim()) L.push('Catatan: ' + f.note.value.trim());
+    return L.join('\n');
+  }
+  function validate(show) {
+    var pr = problems(), ok = Object.keys(pr).length === 0 && totals().items > 0;
+    ['name', 'date', 'addr'].forEach(function (k) {
+      var on = show && pr[k];
+      $('#f-' + k).classList.toggle('bad', !!on);
+      $('#e-' + k).textContent = on ? pr[k] : '';
+      f[k].setAttribute('aria-invalid', on ? 'true' : 'false');
+    });
+    var b = $('#waBtn');
+    if (ok) { b.href = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(message()); b.setAttribute('aria-disabled', 'false'); }
+    else { b.href = '#'; b.setAttribute('aria-disabled', 'true'); }
+    var h = $('#hint'); h.hidden = !(show && !ok);
+    if (show && !ok) h.textContent = 'Lengkapi data di atas dulu, lalu kirim.';
+    return ok;
+  }
+  $('#waBtn').addEventListener('click', function (e) {
+    touched = true;
+    if (!validate(true)) {
+      e.preventDefault();
+      var pr = problems(), first = ['name', 'date', 'addr'].filter(function (k) { return pr[k]; })[0];
+      if (first) f[first].focus();
+      return;
+    }
+    try { localStorage.setItem('sh-name', f.name.value.trim()); localStorage.setItem('sh-addr', f.addr.value.trim()); } catch (x) {}
+    toast('Membuka WhatsApp…');
+  });
+  ['input', 'change'].forEach(function (ev) { $('#form').addEventListener(ev, function () { validate(touched); }); });
+  ['name', 'date', 'addr'].forEach(function (k) { f[k].addEventListener('blur', function () { touched = true; validate(true); }); });
+  $('#promoChk').addEventListener('change', function (e) { promo = e.target.checked; render(); });
+
+  function openCart() {
+    lastFocus = document.activeElement;
+    document.body.classList.add('cart-open'); drawer.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { $('#closeCart').focus(); }, 60);
+  }
+  function closeCart() {
+    document.body.classList.remove('cart-open'); drawer.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('#openCart').addEventListener('click', openCart);
+  $('#dockBtn').addEventListener('click', openCart);
+  $('#closeCart').addEventListener('click', closeCart);
+  $('#veil').addEventListener('click', closeCart);
+  $('#goMenu').addEventListener('click', function () { closeCart(); document.getElementById('menu').scrollIntoView({ behavior: 'smooth' }); });
+  document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('cart-open')) return;
+    if (e.key === 'Escape') { closeCart(); return; }
+    if (e.key === 'Tab') {
+      var foc = $$('button, a[href], input, textarea', drawer).filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!foc.length) return;
+      var first = foc[0], last = foc[foc.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-add]'), i = e.target.closest('[data-inc]'), d = e.target.closest('[data-dec]');
+    if (a) {
+      var id = a.dataset.add;
+      if (a.hasAttribute('data-open')) { promo = true; }
+      setQty(id, qty(id) + 1);
+      toast(products[id].name + ' masuk pesanan');
+      if (a.hasAttribute('data-open')) openCart();
+    } else if (i) { setQty(i.dataset.inc, qty(i.dataset.inc) + 1, true); }
+    else if (d) { setQty(d.dataset.dec, qty(d.dataset.dec) - 1, true); }
+  });
+
+  var cb = $('#copyBtn'), num = $('#num');
+  cb.addEventListener('click', function () {
+    var done = function () { cb.textContent = 'Tersalin'; setTimeout(function () { cb.textContent = 'Salin nomor'; }, 1800); };
+    var fb = function () { var r = document.createRange(); r.selectNodeContents(num); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    try { navigator.clipboard.writeText(num.textContent.trim()).then(done, fb); } catch (x) { fb(); }
+  });
+
+  var els = $$('.rv');
+  els.forEach(function (el, i) { el.style.setProperty('--d', ((i % 4) * 0.08) + 's'); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: .12 });
+    els.forEach(function (e) { io.observe(e); });
+    var big = $('#big');
+    if (big && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var t2 = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; t2.disconnect();
+        var n = 0, id = setInterval(function () { n++; big.textContent = n + '%'; if (n >= 15) clearInterval(id); }, 70);
+      }, { threshold: .6 });
+      t2.observe(big);
+    }
+  } else { els.forEach(function (e) { e.classList.add('in'); }); }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
